@@ -1,0 +1,47 @@
+# BTHome 测试节点固件编译（纯 BLE 配置，无需 secrets）
+# 目标设备: SuperMini C3，配置见 supermini_c3_bthome_test.yaml
+name: build bthome test firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "supermini_c3_bthome_test.yaml"
+      - ".github/workflows/build-bthome.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v6
+
+      - name: 配置 Python 环境
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: 安装 ESPHome
+        run: |
+          python -m pip install --upgrade pip
+          pip install esphome
+
+      # 纯 BLE 广播配置：无 wifi/api/ota，不需要 secrets.yaml
+      - name: 编译固件
+        run: esphome compile supermini_c3_bthome_test.yaml
+
+      # 把 .esphome/build 里所有 bin（factory/ota/plain）拷出来统一上传
+      - name: 收集编译产物
+        run: |
+          mkdir -p firmware_out
+          find .esphome/build -name "*.bin" -exec cp {} firmware_out/ \;
+          ls -la firmware_out/
+
+      - name: 上传固件到 Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: supermini-c3-bthome-test
+          path: |
+            firmware_out/
+            supermini_c3_bthome_test.yaml
+          retention-days: 30

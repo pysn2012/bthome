@@ -1,0 +1,59 @@
+# ============================================================
+# SuperMini C3 BTHome 最小测试配置 —— 不需要扩展板
+#
+# 广播内容: ESP32-C3 芯片内部温度（当"日志心跳"用，HA 里能看到数值在动就通了）
+# 周期:     醒 30 秒（约广播 3~5 轮）→ 深睡 5 分钟
+# 刷机:     USB-C 直连 esphome run，或烧录 Actions 编译产物 bin
+# 接收端:   HA 蓝牙集成 / ESPHome 蓝牙代理，BTHome 自动发现
+# ============================================================
+
+substitutions:
+  name: supermini-c3-bthome-test
+  friendly_name: SuperMini C3 BTHome Test
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80: y
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/dz0ny/esphome-bthome
+      ref: main
+    components: [bthome]
+
+logger:
+  level: DEBUG
+
+deep_sleep:
+  run_duration: 30s
+  sleep_duration: 5min
+
+# 无 wifi / api / ota —— 纯 BLE 广播节点，升级走 USB-C 刷机
+sensor:
+  # 片内温度传感器，零外设。组件不支持 text/uptime 广播类型（已核对源码），
+  # 所以用温度当心跳：HA 里每 5 分钟出现新读数 = 设备活着
+  - platform: internal_temperature
+    id: chip_temp
+    name: "芯片温度"
+    update_interval: 10s
+
+bthome:
+  min_interval: 5s
+  max_interval: 10s
+  # 仿制板弱供电: nimble + tx_power 0（nimble 模式下 tx_power 只写声明值，真实功率默认约 0dBm）
+  tx_power: 0
+  ble_stack: nimble
+  trigger_based: false
+  sensors:
+    - type: temperature
+      id: chip_temp

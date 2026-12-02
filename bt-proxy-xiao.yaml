@@ -1,0 +1,52 @@
+# ============================================================
+# XIAO ESP32-S3 —— ESPHome 蓝牙代理
+# 用途：给没有蓝牙硬件的 HA 主机（N3150/飞牛OS 虚拟机）接收 BLE/BTHome 广播
+# 部署：常供电 + 2.4GHz Wi-Fi；摆放位置兼顾"离 HA 近、离 BTHome 设备近"
+#
+# 凭据管理：Wi-Fi 密码只放 GitHub Actions Secrets，不进仓库
+#   - CI 编译：build-esphome.yml 自动从 Secrets 生成 secrets.yaml
+#   - 本地编译：自己建 secrets.yaml，内容就两行 wifi_ssid / wifi_password
+#
+# HA 侧接入：代理烧录上电后，ESPHome 集成自动发现，蓝牙集成直接可用
+# ============================================================
+
+substitutions:
+  name: bt-proxy-xiao
+  friendly_name: BT Proxy XIAO
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: xiao_esp32s3
+  variant: esp32s3
+  framework:
+    type: esp-idf          # 蓝牙代理必须 esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none     # 代理要时刻监听广播，关掉 Wi-Fi 省电模式
+  ap:
+    ssid: "BT-Proxy-Fallback"
+
+# 捕获并输出日志，便于排查问题
+logger:
+  level: INFO
+
+# 局域网使用，不设密码（ESPHome 会提示无加密，属正常警告不影响编译）
+api:
+
+ota:
+  - platform: esphome
+
+# BLE 广播监听：BTHome 广播靠它被动接收
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true              # 允许 HA 经代理主动建连（BLE OTA / GATT 读取用）
+  connection_slots: 3       # 默认 3；每个槽约 1KB RAM，够了别加大
+
+# 注：不需要手动写 esp32_ble:——bluetooth_proxy 会自动向 BLE hub 申请连接槽
+#     （源码里 consume_connection_slots），默认 max_connections=3 正好覆盖 3 个槽
