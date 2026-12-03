@@ -1,5 +1,5 @@
 # 工作流名称
-name: build esphome va
+name: build bt-proxy
 
 # 触发条件
 on:

@@ -24,12 +24,8 @@ esp32:
     sdkconfig_options:
       CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80: y
 
-external_components:
-  - source:
-      type: git
-      url: https://github.com/dz0ny/esphome-bthome
-      ref: main
-    components: [bthome]
+# 必须启用，bthome 组件会自动依赖它
+esp32_ble:
 
 logger:
   level: DEBUG
@@ -48,12 +44,6 @@ sensor:
     update_interval: 10s
 
 bthome:
-  min_interval: 5s
-  max_interval: 10s
-  # 仿制板弱供电: nimble + tx_power 0（nimble 模式下 tx_power 只写声明值，真实功率默认约 0dBm）
-  tx_power: 0
-  ble_stack: nimble
-  trigger_based: false
   sensors:
     - type: temperature
       id: chip_temp
