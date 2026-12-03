@@ -30,6 +30,10 @@ esp32_ble:
 logger:
   level: DEBUG
 
+external_components:
+  - source: github://dz0ny/esphome-bthome
+    components: [bthome]
+
 deep_sleep:
   run_duration: 30s
   sleep_duration: 5min
