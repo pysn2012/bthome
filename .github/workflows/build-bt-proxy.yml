@@ -46,7 +46,7 @@ jobs:
       - name: 动态查找 firmware.bin
         id: find_fw
         run: |
-          SEARCH_ROOT=".esphome/build"   # 与编译目录对应
+          SEARCH_ROOT="esp32-btproxy/.esphome/build"   # 与编译目录对应
           OTA=$(find "$SEARCH_ROOT" -name "firmware.ota.bin" | head -n 1)
           FACTORY=$(find "$SEARCH_ROOT" -name "firmware.factory.bin" | head -n 1)
 
