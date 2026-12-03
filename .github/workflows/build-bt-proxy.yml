@@ -8,6 +8,9 @@ on:
 jobs:
   compile-esphome:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        config: [xiao-esp32s3-btproxy.yaml, esp32c3-btproxy.yaml, esp32c5-btproxy.yaml]
     steps:
       # 步骤1：拉取仓库代码
       - name: 拉取仓库代码
@@ -25,10 +28,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install esphome
 
-      # 关键步骤：动态生成 secrets.yaml
+      # 关键步骤：动态生成 secrets.yaml（必须与 yaml 同目录，!secret 按所在目录查找）
       - name: Generate secrets.yaml
         run: |
-          cat > secrets.yaml <<EOF
+          cat > esp32-btproxy/secrets.yaml <<EOF
           wifi_ssid: "${{ secrets.WIFI_SSID }}"
           wifi_password: "${{ secrets.WIFI_PASSWORD }}"
           EOF
@@ -37,7 +40,7 @@ jobs:
       - name: 编译固件
         run: |
           # 编译固件，生成bin文件
-          esphome compile bt-proxy-xiao.yaml
+          esphome compile esp32-btproxy/${{ matrix.config }}
 
       # 步骤5：动态查找编译产物
       - name: 动态查找 firmware.bin
@@ -54,9 +57,9 @@ jobs:
       - name: 上传固件到 Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: esphome-${{ github.sha }}
+          name: btproxy-${{ matrix.config }}
           path: |
             ${{ steps.find_fw.outputs.OTA }}
             ${{ steps.find_fw.outputs.FACTORY }}
-            bt-proxy-xiao.yaml
+            esp32-btproxy/${{ matrix.config }}
           retention-days: 30

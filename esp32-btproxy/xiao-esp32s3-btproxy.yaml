@@ -4,8 +4,8 @@
 # 部署：常供电 + 2.4GHz Wi-Fi；摆放位置兼顾"离 HA 近、离 BTHome 设备近"
 #
 # 凭据管理：Wi-Fi 密码只放 GitHub Actions Secrets，不进仓库
-#   - CI 编译：build-esphome.yml 自动从 Secrets 生成 secrets.yaml
-#   - 本地编译：自己建 secrets.yaml，内容就两行 wifi_ssid / wifi_password
+#   - CI 编译：build-bt-proxy.yml 自动从 Secrets 生成 secrets.yaml
+#   - 本地编译：自己在本目录建 secrets.yaml，内容就两行 wifi_ssid / wifi_password
 #
 # HA 侧接入：代理烧录上电后，ESPHome 集成自动发现，蓝牙集成直接可用
 # ============================================================

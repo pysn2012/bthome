@@ -1,0 +1,41 @@
+# ============================================================
+# ESP32-C5-WROOM-1（4MB Flash）—— ESPHome 蓝牙代理
+# 与 xiao-esp32s3-btproxy.yaml 仅 board/名称不同，配置思路完全一致
+# board 用 devkitc1-n4（N4 = 4MB Flash，对应 WROOM-1 4MB 模组）
+# 凭据：Wi-Fi 密码只放 GitHub Actions Secrets / 本地 secrets.yaml
+# ============================================================
+
+substitutions:
+  name: esp32c5-btproxy
+  friendly_name: ESP32-C5 BT Proxy
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c5-devkitc1-n4   # WROOM-1 4MB Flash；8MB 模组换 devkitc1-n8r4
+  variant: esp32c5
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: "BT-Proxy-Fallback"
+
+logger:
+  level: INFO
+
+api:
+
+ota:
+  - platform: esphome
+
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true
+  connection_slots: 3
