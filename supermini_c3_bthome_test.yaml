@@ -24,30 +24,27 @@ esp32:
     sdkconfig_options:
       CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80: y
 
-# 必须启用，bthome 组件会自动依赖它
+# 1. 引入新的外部组件，并指定版本号以保证稳定性
+external_components:
+  - source: github://mvoss96/esphome-bthome-broadcaster@v0.6.0
+    components: [bthome_broadcaster]
+
+# 2. 显式启用官方的 BLE 组件，这是广播功能的基础
 esp32_ble:
 
 logger:
   level: DEBUG
 
-external_components:
-  - source: github://dz0ny/esphome-bthome
-    components: [bthome]
-
 deep_sleep:
   run_duration: 30s
   sleep_duration: 5min
 
-# 无 wifi / api / ota —— 纯 BLE 广播节点，升级走 USB-C 刷机
 sensor:
-  # 片内温度传感器，零外设。组件不支持 text/uptime 广播类型（已核对源码），
-  # 所以用温度当心跳：HA 里每 5 分钟出现新读数 = 设备活着
   - platform: internal_temperature
-    id: chip_temp
-    name: "芯片温度"
-    update_interval: 10s
+    id: cpu_temp
 
-bthome:
+bthome_broadcaster:
+  interval: 10s
   sensors:
     - type: temperature
-      id: chip_temp
+      source: cpu_temp
