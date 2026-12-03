@@ -4,10 +4,6 @@ name: build bthome test firmware
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "supermini_c3_bthome_test.yaml"
-      - ".github/workflows/build-bthome.yml"
 
 jobs:
   build:
