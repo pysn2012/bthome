@@ -1,10 +1,12 @@
 # ============================================================
-# SuperMini C3 BTHome 最小测试配置 —— 不需要扩展板
+# SuperMini C3 BTHome 环境监测站
 #
-# 广播内容: ESP32-C3 芯片内部温度（当"日志心跳"用，HA 里能看到数值在动就通了）
-# 周期:     醒 30 秒（约广播 3~5 轮）→ 深睡 5 分钟
-# 刷机:     USB-C 直连 esphome run，或烧录 Actions 编译产物 bin
-# 接收端:   HA 蓝牙集成 / ESPHome 蓝牙代理，BTHome 自动发现
+# 广播内容: 温度(AHT20) + 湿度(AHT20) + 气压(BMP280) + 电池电压(GPIO3 分压)
+# 硬件:    AHT20/BMP280 挂 I2C(GPIO5=SCL, GPIO6=SDA)
+#          电池正极 → 1MΩ → [GPIO3] → 1MΩ → GND（2:1 分压，读数 ×2 还原）
+# 周期:    醒 30 秒（约广播 3 轮）→ 深睡 5 分钟
+# 刷机:    USB-C 直连 esphome run，或烧录 Actions 编译产物 bin
+# 接收端:  HA 蓝牙集成 / ESPHome 蓝牙代理，BTHome 自动发现
 # ============================================================
 
 substitutions:
@@ -39,12 +41,63 @@ deep_sleep:
   run_duration: 30s
   sleep_duration: 5min
 
+# I2C 总线
+i2c:
+  - id: i2c_bus
+    scl: GPIO5
+    sda: GPIO6
+
 sensor:
-  - platform: internal_temperature
-    id: cpu_temp
+  # ===== AHT20：温度 + 湿度（关键：加 variant）=====
+  - platform: aht10
+    variant: AHT20
+    i2c_id: i2c_bus
+    address: 0x38
+    temperature:
+      id: aht_temp
+      name: "temp"
+      unit_of_measurement: "°C"
+      accuracy_decimals: 1
+      icon: "mdi:thermometer"
+    humidity:
+      id: aht_humi
+      name: "humi"
+      unit_of_measurement: "%"
+      accuracy_decimals: 1
+      icon: "mdi:water-percent"
+  # ===== BMP280：气压 =====
+  - platform: bmp280_i2c
+    i2c_id: i2c_bus
+    address: 0x77             # 日志确认在 0x77，若以后换模块扫到 0x76 就改这里
+    pressure:
+      id: bmp_pres
+      name: "pres"
+      unit_of_measurement: "hPa"
+      accuracy_decimals: 1
+      icon: "mdi:gauge"
+
+  # ===== 电池电压：1M+1M 分压 → GPIO3（读数 ×2 还原）=====
+  - platform: adc
+    pin: GPIO3
+    id: batt_v
+    name: "batt"
+    attenuation: 11db         # C3 11db 量程约 0~2.5V，分压后 1.5~2.1V 安全
+    update_interval: 10s
+    samples: 10               # 多次采样取平均，抑制 1M 高阻分压的抖动
+    accuracy_decimals: 2
+    unit_of_measurement: "V"
+    icon: "mdi:battery"
+    filters:
+      - multiply: 2.0         # 分压比还原；电阻有误差，以万用表实测校准此系数
 
 bthome_broadcaster:
   interval: 10s
   sensors:
     - type: temperature
-      source: cpu_temp
+      source: aht_temp
+    - type: humidity
+      source: aht_humi
+    - type: pressure
+      source: bmp_pres
+    - type: voltage
+      source: batt_v
