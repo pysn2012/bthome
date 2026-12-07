@@ -1,6 +1,5 @@
-# BTHome 测试节点固件编译（纯 BLE 配置，无需 secrets）
 # 目标设备: SuperMini C3，配置见 supermini_c3_bthome_test.yaml
-name: build bthome test firmware
+name: build bthome firmware
 
 on:
   workflow_dispatch:
