@@ -1,4 +1,4 @@
-# 目标设备: SuperMini C3，配置见 supermini_c3_bthome_test.yaml
+# 目标设备: SuperMini C3，配置见 supermini_c3_bthome.yaml
 name: build bthome firmware
 
 on:
@@ -23,7 +23,7 @@ jobs:
 
       # 纯 BLE 广播配置：无 wifi/api/ota，不需要 secrets.yaml
       - name: 编译固件
-        run: esphome compile supermini_c3_bthome_test.yaml
+        run: esphome compile supermini_c3_bthome.yaml
 
       # 把 .esphome/build 里所有 bin（factory/ota/plain）拷出来统一上传
       - name: 收集编译产物
@@ -35,8 +35,8 @@ jobs:
       - name: 上传固件到 Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: supermini-c3-bthome-test
+          name: supermini-c3-bthome
           path: |
             firmware_out/
-            supermini_c3_bthome_test.yaml
+            supermini_c3_bthome.yaml
           retention-days: 30
