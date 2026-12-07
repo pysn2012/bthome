@@ -4,9 +4,6 @@
 # 广播内容: 温度(AHT20) + 湿度(AHT20) + 气压(BMP280) + 电池电压(GPIO3 分压)
 # 硬件:    AHT20/BMP280 挂 I2C(GPIO5=SCL, GPIO6=SDA)
 #          电池正极 → 1MΩ → [GPIO3] → 1MΩ → GND（2:1 分压，读数 ×2 还原）
-# 周期:    醒 30 秒（约广播 3 轮）→ 深睡 5 分钟
-# 刷机:    USB-C 直连 esphome run，或烧录 Actions 编译产物 bin
-# 接收端:  HA 蓝牙集成 / ESPHome 蓝牙代理，BTHome 自动发现
 # ============================================================
 
 substitutions:
@@ -26,19 +23,27 @@ esp32:
     sdkconfig_options:
       CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80: y
 
-# 1. 引入新的外部组件，并指定版本号以保证稳定性
+safe_mode:
+  boot_is_good_after: 5s            # 必须小于 run_duration (10s)
+  boot_is_good_on_shutdown: false   # 关键：正常睡眠不再自动算“成功”
+  storage: rtc                      # ESP32-C3 支持 RTC，深度睡眠计数器不丢失
+  num_attempts: 3                   # 连续 3 个唤醒周期失败即触发
+  reboot_timeout: 2min              # 进入 Safe Mode 后 2 分钟自动重启
+
+# 引入新的外部组件
 external_components:
   - source: github://mvoss96/esphome-bthome-broadcaster@v0.6.0
     components: [bthome_broadcaster]
 
-# 2. 显式启用官方的 BLE 组件，这是广播功能的基础
+# 启用官方的 BLE 组件
 esp32_ble:
 
 logger:
-  level: DEBUG
+  baud_rate: 0
+  level: NONE
 
 deep_sleep:
-  run_duration: 30s
+  run_duration: 10s
   sleep_duration: 5min
 
 # I2C 总线
@@ -68,7 +73,7 @@ sensor:
   # ===== BMP280：气压 =====
   - platform: bmp280_i2c
     i2c_id: i2c_bus
-    address: 0x77             # 日志确认在 0x77，若以后换模块扫到 0x76 就改这里
+    address: 0x77             # 日志确认在 0x77
     pressure:
       id: bmp_pres
       name: "pres"
@@ -88,10 +93,10 @@ sensor:
     unit_of_measurement: "V"
     icon: "mdi:battery"
     filters:
-      - multiply: 2.0         # 分压比还原；电阻有误差，以万用表实测校准此系数
+      - multiply: 2.0         # 分压比还原
 
 bthome_broadcaster:
-  interval: 10s
+  interval: 5s
   sensors:
     - type: temperature
       source: aht_temp
