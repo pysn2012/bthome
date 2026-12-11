@@ -30,6 +30,7 @@ external_components:
 
 # 启用官方的 BLE 组件
 esp32_ble:
+  advertising_cycle_time: 1s  # 槽位轮播 10s→1s
 
 logger:
   baud_rate: 0
@@ -50,7 +51,7 @@ sensor:
   - platform: aht10
     variant: AHT20
     i2c_id: i2c_bus
-    address: 0x38
+    address: 0x38    
     temperature:
       id: aht_temp
       name: "temp"
@@ -67,6 +68,7 @@ sensor:
   - platform: bmp280_i2c
     i2c_id: i2c_bus
     address: 0x77             # 日志确认在 0x77
+    update_interval: 3s
     pressure:
       id: bmp_pres
       name: "pres"
@@ -89,7 +91,7 @@ sensor:
       - multiply: 2.0         # 分压比还原
 
 bthome_broadcaster:
-  interval: 5s
+  interval: 3s
   sensors:
     - type: temperature
       source: aht_temp
