@@ -30,7 +30,7 @@ external_components:
 
 # 启用官方的 BLE 组件
 esp32_ble:
-  advertising_cycle_time: 1s  # 槽位轮播 10s→1s
+  #advertising_cycle_time: 1s  # 槽位轮播 10s→1s
 
 logger:
   baud_rate: 0
