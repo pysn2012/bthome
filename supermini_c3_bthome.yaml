@@ -37,7 +37,7 @@ logger:
   level: NONE
 
 deep_sleep:
-  run_duration: 10s
+  run_duration: 15s
   sleep_duration: 5min
 
 # I2C 总线
@@ -68,7 +68,7 @@ sensor:
   - platform: bmp280_i2c
     i2c_id: i2c_bus
     address: 0x77             # 日志确认在 0x77
-    update_interval: 3s
+    update_interval: 5s
     pressure:
       id: bmp_pres
       name: "pres"
@@ -91,7 +91,7 @@ sensor:
       - multiply: 2.0         # 分压比还原
 
 bthome_broadcaster:
-  interval: 3s
+  interval: 5s
   sensors:
     - type: temperature
       source: aht_temp
