@@ -7,8 +7,8 @@
 # ============================================================
 
 substitutions:
-  name: supermini-c3-bthome-test
-  friendly_name: SuperMini C3 BTHome Test
+  name: ESP32C3-bthome
+  friendly_name: ESP32C3 BTHome
 
 esphome:
   name: ${name}
@@ -30,7 +30,6 @@ external_components:
 
 # 启用官方的 BLE 组件
 esp32_ble:
-  #advertising_cycle_time: 1s  # 槽位轮播 10s→1s
 
 logger:
   baud_rate: 0
@@ -51,47 +50,31 @@ sensor:
   - platform: aht10
     variant: AHT20
     i2c_id: i2c_bus
-    address: 0x38    
+    address: 0x38   
+    update_interval: 5s    
     temperature:
       id: aht_temp
-      name: "temp"
-      unit_of_measurement: "°C"
-      accuracy_decimals: 1
-      icon: "mdi:thermometer"
     humidity:
       id: aht_humi
-      name: "humi"
-      unit_of_measurement: "%"
-      accuracy_decimals: 1
-      icon: "mdi:water-percent"
   # ===== BMP280：气压 =====
   - platform: bmp280_i2c
     i2c_id: i2c_bus
-    address: 0x77             # 日志确认在 0x77
-    update_interval: 5s
+    address: 0x77             # 确认在 0x77
     pressure:
       id: bmp_pres
-      name: "pres"
-      unit_of_measurement: "hPa"
-      accuracy_decimals: 1
-      icon: "mdi:gauge"
 
   # ===== 电池电压：1M+1M 分压 → GPIO3（读数 ×2 还原）=====
   - platform: adc
     pin: GPIO3
     id: batt_v
-    name: "batt"
     attenuation: 11db         # C3 11db 量程约 0~2.5V，分压后 1.5~2.1V 安全
-    update_interval: 10s
+    update_interval: 5s
     samples: 10               # 多次采样取平均，抑制 1M 高阻分压的抖动
-    accuracy_decimals: 2
-    unit_of_measurement: "V"
-    icon: "mdi:battery"
     filters:
       - multiply: 2.0         # 分压比还原
 
 bthome_broadcaster:
-  interval: 5s
+  interval: 10s
   sensors:
     - type: temperature
       source: aht_temp
