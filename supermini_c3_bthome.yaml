@@ -6,13 +6,9 @@
 #          电池正极 → 1MΩ → [GPIO3] → 1MΩ → GND（2:1 分压，读数 ×2 还原）
 # ============================================================
 
-substitutions:
-  name: ESP32C3-bthome
-  friendly_name: ESP32C3 BTHome
-
 esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
+  name: esp32c3-bthome
+  friendly_name: ESP32C3 BTHome
   name_add_mac_suffix: true
 
 esp32:
