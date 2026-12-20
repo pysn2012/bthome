@@ -28,8 +28,10 @@ external_components:
 esp32_ble:
 
 logger:
-  baud_rate: 0
-  level: NONE
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+  #baud_rate: 0
+  #level: NONE
 
 deep_sleep:
   run_duration: 20s
