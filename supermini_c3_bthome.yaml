@@ -19,9 +19,11 @@ esp32:
     sdkconfig_options:
       CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80: y
 
-# 引入新的外部组件
+# 引入新的外部组件（本地 vendored v0.6.0 + sleepy_device 补丁）
 external_components:
-  - source: github://mvoss96/esphome-bthome-broadcaster@v0.6.0
+  - source:
+      type: local
+      path: components
     components: [bthome_broadcaster]
 
 # 启用官方的 BLE 组件
@@ -74,6 +76,7 @@ sensor:
 
 bthome_broadcaster:
   interval: 5s
+  sleepy_device: true       # 置 BTHome 设备信息 bit2，深睡静默不被 HA 判为不可用
   sensors:
     - type: temperature
       source: aht_temp
