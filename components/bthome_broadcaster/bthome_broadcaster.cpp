@@ -264,6 +264,7 @@ void BTHomeBroadcaster::build_next_payload_() {
     // encryption, so the whole budget belongs to the service-data element.
     // EncryptedPacket::size() already includes the 8-byte overhead.
     BTHome::EncryptedPacket<kPacketCapacity> packet;
+    packet.setTriggerBased(this->trigger_based_);
     if (!this->fill_packet_(packet, kPacketCapacity)) {
       return;  // No source has published a state yet.
     }
@@ -286,6 +287,10 @@ void BTHomeBroadcaster::build_next_payload_() {
   const size_t budget = kPacketCapacity - name_bytes;
 
   BTHome::Packet<kPacketCapacity> packet;
+  // Apply the sleepy/trigger-based flag to periodic sensor payloads too
+  // (upstream only set it on event packets, so `sleepy_device: true` had no
+  // effect on devices that broadcast sensor values).
+  packet.setTriggerBased(this->trigger_based_);
   if (!this->fill_packet_(packet, budget)) {
     return;  // No source has published a state yet.
   }
