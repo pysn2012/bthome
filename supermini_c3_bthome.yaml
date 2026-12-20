@@ -30,11 +30,12 @@ external_components:
 esp32_ble:
 
 logger:
-  hardware_uart: USB_SERIAL_JTAG
-  level: DEBUG              # 调试期用 DEBUG：看得到 [C] 配置和 [D] 传感器读数；稳定后可改回 INFO/NONE
+  #hardware_uart: USB_SERIAL_JTAG
+  #level: DEBUG              # 调试期用 DEBUG：看得到 [C] 配置和 [D] 传感器读数；稳定后可改回 INFO/NONE
+  level: NONE
 
 deep_sleep:
-  run_duration: 20s
+  run_duration: 15s
   sleep_duration: 5min
 
 # I2C 总线
